@@ -80,6 +80,7 @@ $rate->basisPoints; $rate->label; $rate->isExempt();
 
 - `Country::options()` lists the default country first, then the rest by name, as
   `[{value: iso2, label}]`.
+- `Country::isEuMember(?iso2)` / `Country::euMembers()` read `loc_countries.eu_member` (LC2/001): CURRENT EU membership, for VAT treatment only. Changing membership is a new migration, never an edit of `eu_members.php` alone (the seeder does not update existing rows).
 - `Currency::byCode('eur')` returns the live currency, or null. `decimals` is the minor unit.
 - `database/data/currencies.php` is GENERATED from the ISO 4217 agency's list; regenerate it with
   `bin/iso4217.py`.

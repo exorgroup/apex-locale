@@ -79,3 +79,31 @@ it('indexes iso2 plainly, never uniquely', function () {
     expect($iso2)->toHaveCount(1)
         ->and($iso2->first()['unique'])->toBeFalse();
 });
+
+it('flags the 27 EU member states (LC2/001)', function () {
+    expect(Country::euMembers())->toHaveCount(27)
+        ->and(Country::isEuMember('MT'))->toBeTrue()
+        ->and(Country::isEuMember('de'))->toBeTrue()
+        ->and(Country::isEuMember('GB'))->toBeFalse()
+        ->and(Country::isEuMember('CH'))->toBeFalse()
+        ->and(Country::isEuMember(null))->toBeFalse();
+});
+
+it('flags EU members on rows the seeder inserts after the column exists, and the data file names real countries', function () {
+    $eu = require __DIR__.'/../../database/data/eu_members.php';
+    $iso2 = array_column(require __DIR__.'/../../database/data/countries.php', 0);
+
+    expect(array_diff($eu, $iso2))->toBe([]);
+
+    DB::table('loc_countries')->where('iso2', 'FR')->delete();
+    (new CountrySeeder)->run();
+
+    expect(Country::isEuMember('FR'))->toBeTrue();
+});
+
+it('keeps an operator\'s flag on a reseed', function () {
+    DB::table('loc_countries')->where('iso2', 'CH')->update(['eu_member' => true]);
+    (new CountrySeeder)->run();
+
+    expect(Country::isEuMember('CH'))->toBeTrue();
+});

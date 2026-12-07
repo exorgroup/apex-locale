@@ -3,6 +3,7 @@
 namespace Apex\Locale\Seeders;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * ISO 3166-1 into `loc_countries` (moved from TBX's AT/002, LC1/002).
@@ -23,6 +24,8 @@ class CountrySeeder
         $present = DB::table('loc_countries')->pluck('iso2')->all();
         $cashRounding = require __DIR__.'/../../database/data/cash_rounding.php';
         $default = config('locale.default_country');
+        // The flag arrives in a later migration (LC2/001); the create migration seeds before it exists.
+        $eu = Schema::hasColumn('loc_countries', 'eu_member') ? require __DIR__.'/../../database/data/eu_members.php' : null;
         $now = now();
 
         $rows = [];
@@ -37,6 +40,7 @@ class CountrySeeder
                 'name' => $name,
                 'sort_order' => $iso2 === $default ? 0 : 100,
                 'cash_rounding' => $cashRounding[$iso2] ?? null,
+            ] + ($eu === null ? [] : ['eu_member' => in_array($iso2, $eu, true)]) + [
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
